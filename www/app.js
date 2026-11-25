@@ -1,13 +1,6 @@
 const App = {
     isSubmitting: false,
     lastDeletedTask: null,
-    currentFilters: {
-        searchQuery: '',
-        categoryFilter: '',
-        urgencyFilter: '',
-        deadlineFilter: ''
-    },
-    drawerOpen: false,
 
     async init() {
         this.setDefaultDateTime();
@@ -15,21 +8,20 @@ const App = {
         this.bindEvents();
         BackupManager.init();
         EditManager.init();
-        this.bindFilterEvents();
 
 
         const tasks = await this.ensureUniqueNotifIds();
         await NotificationService.syncUpcomingAlerts(tasks);
-        await this.renderWithFilters(tasks);
+        await this.render(tasks);
 
         setInterval(() => {
-            if (!document.hidden) this.renderWithFilters();
+            if (!document.hidden) this.render();
         }, 30000);
 
         document.addEventListener('resume', async () => {
             const currentTasks = await StorageService.getTasks();
             await NotificationService.syncUpcomingAlerts(currentTasks);
-            await this.renderWithFilters(currentTasks);
+            await this.render(currentTasks);
         });
     },
 
@@ -107,93 +99,9 @@ const App = {
         });
     },
 
-    bindFilterEvents() {
-        const btnToggle = document.getElementById('btnToggleFilter');
-        const drawer = document.getElementById('filterDrawer');
-        const badge = document.getElementById('filterBadge');
-        const searchInput = document.getElementById('searchInput');
-        const filterCategory = document.getElementById('filterCategory');
-        const filterUrgency = document.getElementById('filterUrgency');
-        const filterDeadline = document.getElementById('filterDeadline');
-
-        const updateBadge = () => {
-            let count = 0;
-            if (this.currentFilters.searchQuery) count++;
-            if (this.currentFilters.categoryFilter) count++;
-            if (this.currentFilters.urgencyFilter) count++;
-            if (this.currentFilters.deadlineFilter) count++;
-            badge.textContent = count;
-            if (count > 0) {
-                badge.style.display = 'inline-block';
-            } else {
-                badge.style.display = 'none';
-            }
-        };
-
-        const applyAndRender = async () => {
-            await this.renderWithFilters();
-            updateBadge();
-        };
-
-        // Toggle da gaveta
-        btnToggle.addEventListener('click', () => {
-            this.toggleDrawer();
-        });
-
-        // Fechar gaveta ao clicar fora
-        document.addEventListener('click', (e) => {
-            if (this.drawerOpen && !drawer.contains(e.target) && !btnToggle.contains(e.target)) {
-                this.closeDrawer();
-            }
-        });
-
-        // Busca instantânea
-        searchInput.addEventListener('input', (e) => {
-            this.currentFilters.searchQuery = e.target.value.trim();
-            applyAndRender();
-        });
-
-        // Filtros por select
-        filterCategory.addEventListener('change', (e) => {
-            this.currentFilters.categoryFilter = e.target.value;
-            applyAndRender();
-        });
-
-        filterUrgency.addEventListener('change', (e) => {
-            this.currentFilters.urgencyFilter = e.target.value;
-            applyAndRender();
-        });
-
-        filterDeadline.addEventListener('change', (e) => {
-            this.currentFilters.deadlineFilter = e.target.value;
-            applyAndRender();
-        });
-    },
-
-    toggleDrawer() {
-        const drawer = document.getElementById('filterDrawer');
-        const btnToggle = document.getElementById('btnToggleFilter');
-        if (this.drawerOpen) {
-            this.closeDrawer();
-        } else {
-            drawer.classList.add('open');
-            btnToggle.classList.add('active');
-            this.drawerOpen = true;
-            document.getElementById('searchInput').focus();
-        }
-    },
-
-    closeDrawer() {
-        const drawer = document.getElementById('filterDrawer');
-        const btnToggle = document.getElementById('btnToggleFilter');
-        drawer.classList.remove('open');
-        btnToggle.classList.remove('active');
-        this.drawerOpen = false;
-    },
-
-    async renderWithFilters(preloadedTasks = null) {
+    async render(preloadedTasks = null) {
         const tasks = preloadedTasks || await StorageService.getTasks();
-        UI.renderTasks(tasks, this.currentFilters);
+        UI.renderTasks(tasks);
     },
 
     async completeTask(id) {

@@ -38,7 +38,7 @@ const UI = {
         if (this.undoTimer) clearTimeout(this.undoTimer);
     },
 
-    renderTasks(tasks, filters = {}) {
+    renderTasks(tasks) {
         const listEl = document.getElementById('taskList');
         const bannerEl = document.getElementById('alertBanner');
 
@@ -56,8 +56,8 @@ const UI = {
 
         this.renderUrgentBanner(bannerEl, urgentTitles);
 
-        // Aplicar filtros apenas para a lista visível
-        const filteredTasks = FilterService.filter(tasks, filters);
+        // Sem filtro externo: exibe todas as tarefas
+        const filteredTasks = tasks;
 
         listEl.innerHTML = '';
 
