@@ -72,7 +72,7 @@ const BackupManager = {
                 typeof item.deadline === 'string' &&
                 !isNaN(new Date(item.deadline).getTime())
             ).map((item, index) => ({
-                id: item.id || (Date.now() + index),
+                id: Number(item.id) || (Date.now() + index),
                 notifBaseId: 0,
                 title: item.title.trim(),
                 category: ['Atividade', 'Compromisso', 'Prazo'].includes(item.category) ? item.category : 'Atividade',

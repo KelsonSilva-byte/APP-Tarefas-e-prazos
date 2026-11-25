@@ -1,6 +1,6 @@
 const App = {
     isSubmitting: false,
-    lastDeletedTask: null,
+    deletedTasksStack: [],
 
     async init() {
         this.setDefaultDateTime();
@@ -50,8 +50,9 @@ const App = {
     setDefaultDateTime() {
         const now = new Date();
         now.setHours(now.getHours() + 2);
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        document.getElementById('deadline').value = now.toISOString().slice(0, 16);
+        const pad = (n) => String(n).padStart(2, '0');
+        const localISO = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        document.getElementById('deadline').value = localISO;
     },
 
     bindEvents() {
@@ -114,7 +115,7 @@ const App = {
         const target = tasks.find(t => t.id === id);
         if (!target) return;
 
-        this.lastDeletedTask = target;
+        this.deletedTasksStack.push(target);
         const filtered = tasks.filter(t => t.id !== id);
 
         await StorageService.saveTasks(filtered);
@@ -127,18 +128,22 @@ const App = {
 
         await this.render(filtered);
 
-        UI.showUndoToast(target.title, () => {
-            this.lastDeletedTask = null;
-        });
+        const undoCallback = () => {
+            const restored = this.deletedTasksStack.pop();
+            if (restored) UI.hideUndoToast();
+        };
+
+        UI.showUndoToast(target.title, undoCallback);
     },
 
     async undoCompleteTask() {
-        if (!this.lastDeletedTask) return;
+        if (this.deletedTasksStack.length === 0) return;
         UI.hideUndoToast();
 
+        const target = this.deletedTasksStack.pop();
         const tasks = await StorageService.getTasks();
-        if (!tasks.some(t => t.id === this.lastDeletedTask.id)) {
-            tasks.push(this.lastDeletedTask);
+        if (!tasks.some(t => t.id === target.id)) {
+            tasks.push(target);
             await StorageService.saveTasks(tasks);
 
             try {
@@ -149,13 +154,8 @@ const App = {
 
             await this.render(tasks);
         }
-        this.lastDeletedTask = null;
     },
 
-    async render(preloadedTasks = null) {
-        const tasks = preloadedTasks || await StorageService.getTasks();
-        UI.renderTasks(tasks);
-    }
 };
 
 document.addEventListener('DOMContentLoaded', () => App.init());

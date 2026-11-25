@@ -1,9 +1,10 @@
-const { Preferences } = Capacitor.Plugins;
+const Preferences = Capacitor?.Plugins?.Preferences;
 
 const StorageService = {
     KEY: 'smartTasks_android_v1',
 
     async getTasks() {
+        if (!Preferences) return [];
         try {
             const { value } = await Preferences.get({ key: this.KEY });
             if (!value) return [];
@@ -16,6 +17,7 @@ const StorageService = {
     },
 
     async saveTasks(tasks) {
+        if (!Preferences) return;
         try {
             await Preferences.set({
                 key: this.KEY,

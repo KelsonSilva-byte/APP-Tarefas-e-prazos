@@ -210,7 +210,6 @@ select:focus, input[type="datetime-local"]:focus {
     justify-content: space-between;
     align-items: center;
     padding: 12px 8px;
-    border-bottom: 1px solid var(--border-light);
     border: 1px solid var(--border-medium);
     border-radius: 6px;
     gap: 16px;

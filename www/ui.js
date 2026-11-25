@@ -75,6 +75,7 @@ const UI = {
 
         sortedTasks.forEach(task => {
             const { hoursLeft, level } = task.calc;
+            const isUrgent = hoursLeft <= 2;
 
             const dateObj = new Date(task.deadline);
             const dateFormatted = isNaN(dateObj.getTime())
@@ -82,8 +83,6 @@ const UI = {
                 : dateObj.toLocaleString('pt-BR', {
                     day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
                 });
-
-            if (isUrgent) urgentTitles.push(task.title);
 
             const row = document.createElement('div');
             row.className = `task-row ${level.tagClass}`;

@@ -45,7 +45,7 @@ const EditManager = {
         }
 
         const tasks = await StorageService.getTasks();
-        const index = tasks.findIndex(t => t.id === this.editingId);
+        const index = tasks.findIndex(t => Number(t.id) === Number(this.editingId));
 
         if (index !== -1) {
             tasks[index].title = cleanTitle;
