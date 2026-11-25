@@ -66,3 +66,24 @@ O front-end segue design minimalista escuro inspirado no Notion (`#191919` fundo
   * **v1.7:** Subtarefas / Checklist interno.
   * **v1.8:** Tarefas recorrentes (Diária, Semanal, Mensal).
   * **v1.9:** Widget nativo na tela inicial do Android.
+
+---
+
+## 7. Protocolo de Sincronização Capacitor (Obrigatório)
+
+Após **cada novo commit** no repositório, obrigatoriamente executar:
+
+```bash
+npx cap sync android
+```
+
+Este comando sincroniza as alterações do diretório `www/` com o projeto nativo Android (`android/`), copiando os assets atualizados (HTML, CSS, JS) para o `android/app/src/main/assets/public/`. Sem ele, as modificações feitas no front-end não refletem no APK gerado.
+
+**Fluxo completo após cada commit:**
+
+1. `git add . && git commit -m "mensagem"`
+2. `npx cap sync android`
+3. No Android Studio: *Build > Build Bundle(s) / APK(s) > Build APK(s)*
+4. Instalar por cima no celular (*Atualizar*) para preservar os dados.
+
+> ⚠️ Esquecer o `npx cap sync android` resulta em build com o código anterior, fazendo parecer que o commit "não surtiu efeito".
