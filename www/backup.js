@@ -92,7 +92,13 @@ const BackupManager = {
             });
 
             await StorageService.saveTasks(finalTasks);
-            await NotificationService.syncUpcomingAlerts(finalTasks);
+
+            try {
+                await NotificationService.syncUpcomingAlerts(finalTasks);
+            } catch (notifyErr) {
+                console.warn('Notificacao falhou, mas continua renderizando:', notifyErr);
+            }
+
             await App.render(finalTasks);
 
             feedbackEl.textContent = `${finalTasks.length} tarefa(s) restaurada(s) com sucesso.`;
