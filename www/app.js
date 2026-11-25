@@ -85,7 +85,12 @@ const App = {
 
                 currentTasks.push(newTask);
                 await StorageService.saveTasks(currentTasks);
-                await NotificationService.syncUpcomingAlerts(currentTasks);
+
+                try {
+                    await NotificationService.syncUpcomingAlerts(currentTasks);
+                } catch (notifyErr) {
+                    console.warn('Notificacao falhou, mas continua renderizando:', notifyErr);
+                }
 
                 titleInput.value = '';
                 await this.render(currentTasks);
@@ -113,7 +118,13 @@ const App = {
         const filtered = tasks.filter(t => t.id !== id);
 
         await StorageService.saveTasks(filtered);
-        await NotificationService.syncUpcomingAlerts(filtered);
+
+        try {
+            await NotificationService.syncUpcomingAlerts(filtered);
+        } catch (notifyErr) {
+            console.warn('Notificacao falhou, mas continua renderizando:', notifyErr);
+        }
+
         await this.render(filtered);
 
         UI.showUndoToast(target.title, () => {
@@ -129,7 +140,13 @@ const App = {
         if (!tasks.some(t => t.id === this.lastDeletedTask.id)) {
             tasks.push(this.lastDeletedTask);
             await StorageService.saveTasks(tasks);
-            await NotificationService.syncUpcomingAlerts(tasks);
+
+            try {
+                await NotificationService.syncUpcomingAlerts(tasks);
+            } catch (notifyErr) {
+                console.warn('Notificacao falhou, mas continua renderizando:', notifyErr);
+            }
+
             await this.render(tasks);
         }
         this.lastDeletedTask = null;

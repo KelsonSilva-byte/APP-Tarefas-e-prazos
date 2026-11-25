@@ -54,7 +54,13 @@ const EditManager = {
             tasks[index].deadline = newDeadline;
 
             await StorageService.saveTasks(tasks);
-            await NotificationService.syncUpcomingAlerts(tasks);
+
+            try {
+                await NotificationService.syncUpcomingAlerts(tasks);
+            } catch (notifyErr) {
+                console.warn('Notificacao falhou, mas continua renderizando:', notifyErr);
+            }
+
             await App.render(tasks);
         }
 
