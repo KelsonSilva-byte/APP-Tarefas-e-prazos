@@ -1,10 +1,13 @@
-const LocalNotifications = Capacitor?.Plugins?.LocalNotifications;
-
 const NotificationService = {
     CHANNEL_DAILY: 'prazos_dia_v1',
     CHANNEL_URGENT: 'prazos_urgentes_v1',
 
+    _getLocalNotifications() {
+        return Capacitor?.Plugins?.LocalNotifications;
+    },
+
     async setupChannels() {
+        const LocalNotifications = this._getLocalNotifications();
         if (!LocalNotifications) return;
         try {
             await LocalNotifications.createChannel({
@@ -29,6 +32,7 @@ const NotificationService = {
     },
 
     async requestPermission() {
+        const LocalNotifications = this._getLocalNotifications();
         if (!LocalNotifications) return;
         try {
             const status = await LocalNotifications.requestPermissions();
@@ -44,6 +48,7 @@ const NotificationService = {
 
     // Sincroniza apenas os próximos 100 alarmes (evita o limite fatal de 500 alarmes do Android)
     async syncUpcomingAlerts(tasks) {
+        const LocalNotifications = this._getLocalNotifications();
         if (!LocalNotifications) return;
         try {
             await this.setupChannels();
