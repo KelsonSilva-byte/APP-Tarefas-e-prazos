@@ -4,17 +4,17 @@ const NotificationService = {
 
     _getLocalNotifications() {
         const ln = Capacitor?.Plugins?.LocalNotifications;
-        console.log('[DEBUG] LocalNotifications plugin:', ln ? 'disponível' : 'NÃO DISPONÍVEL');
+        window.logDebug('LocalNotifications plugin: ' + (ln ? 'disponível' : 'NÃO DISPONÍVEL'));
         return ln;
     },
 
     async setupChannels() {
         const LocalNotifications = this._getLocalNotifications();
         if (!LocalNotifications) {
-            console.log('[DEBUG] setupChannels: plugin não disponível');
+            window.logDebug('setupChannels: plugin não disponível');
             return;
         }
-        console.log('[DEBUG] setupChannels: criando canais...');
+        window.logDebug('setupChannels: criando canais...');
         try {
             await LocalNotifications.createChannel({
                 id: this.CHANNEL_DAILY,
@@ -23,7 +23,7 @@ const NotificationService = {
                 importance: 3,
                 visibility: 1
             });
-            console.log('[DEBUG] Canal DIÁRIO criado com sucesso');
+            window.logDebug('Canal DIÁRIO criado com sucesso');
 
             await LocalNotifications.createChannel({
                 id: this.CHANNEL_URGENT,
@@ -33,33 +33,33 @@ const NotificationService = {
                 visibility: 1,
                 vibration: true
             });
-            console.log('[DEBUG] Canal URGENTE criado com sucesso');
+            window.logDebug('Canal URGENTE criado com sucesso');
         } catch (err) {
-            console.warn('[DEBUG] Canais não configurados:', err);
+            window.warnDebug('Canais não configurados: ' + err);
         }
     },
 
     async requestPermission() {
         const LocalNotifications = this._getLocalNotifications();
         if (!LocalNotifications) {
-            console.log('[DEBUG] requestPermission: plugin não disponível');
+            window.logDebug('requestPermission: plugin não disponível');
             return;
         }
-        console.log('[DEBUG] requestPermission: solicitando permissão ao sistema...');
+        window.logDebug('requestPermission: solicitando permissão ao sistema...');
         try {
             const status = await LocalNotifications.requestPermissions();
-            console.log('[DEBUG] requestPermission: status recebido =', JSON.stringify(status));
+            window.logDebug('requestPermission: status recebido = ' + JSON.stringify(status));
             const btn = document.getElementById('btnNotify');
             if (status.display === 'granted') {
-                console.log('[DEBUG] Permissão CONCEDIDA pelo usuário');
+                window.logDebug('Permissão CONCEDIDA pelo usuário');
                 await this.setupChannels();
                 if (btn) btn.textContent = "Notificações ativas";
             } else {
-                console.log('[DEBUG] Permissão NÃO concedida:', status);
+                window.logDebug('Permissão NÃO concedida: ' + JSON.stringify(status));
                 if (btn) btn.textContent = "Notificações bloqueadas";
             }
         } catch (err) {
-            console.warn('[DEBUG] Permissão de notificação indisponível:', err);
+            window.warnDebug('Permissão de notificação indisponível: ' + err);
         }
     },
 
@@ -67,18 +67,18 @@ const NotificationService = {
     async syncUpcomingAlerts(tasks) {
         const LocalNotifications = this._getLocalNotifications();
         if (!LocalNotifications) {
-            console.log('[DEBUG] syncUpcomingAlerts: plugin não disponível');
+            window.logDebug('syncUpcomingAlerts: plugin não disponível');
             return;
         }
-        console.log('[DEBUG] syncUpcomingAlerts: iniciando com', tasks.length, 'tarefas');
+        window.logDebug('syncUpcomingAlerts: iniciando com ' + tasks.length + ' tarefas');
         try {
             await this.setupChannels();
 
             const pending = await LocalNotifications.getPending();
-            console.log('[DEBUG] Alarmes pendentes antes de cancelar:', pending.notifications ? pending.notifications.length : 0);
+            window.logDebug('Alarmes pendentes antes de cancelar: ' + (pending.notifications ? pending.notifications.length : 0));
             if (pending.notifications && pending.notifications.length > 0) {
                 await LocalNotifications.cancel({ notifications: pending.notifications });
-                console.log('[DEBUG] Alarmes pendentes cancelados');
+                window.logDebug('Alarmes pendentes cancelados');
             }
 
             const now = Date.now();
@@ -87,9 +87,9 @@ const NotificationService = {
                 .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
                 .slice(0, 100);
             
-            console.log('[DEBUG] Tarefas futuras para alarmar:', futureTasks.length);
+            window.logDebug('Tarefas futuras para alarmar: ' + futureTasks.length);
             futureTasks.forEach((t, i) => {
-                console.log(`[DEBUG] Tarefa ${i+1}: "${t.title}" | deadline: ${t.deadline} | baseId: ${t.notifBaseId}`);
+                window.logDebug('Tarefa ' + (i+1) + ': "' + t.title + '" | deadline: ' + t.deadline + ' | baseId: ' + t.notifBaseId);
             });
 
             const notifications = [];
@@ -100,7 +100,7 @@ const NotificationService = {
                 const dueTime = dueDate.getTime();
                 const baseId = task.notifBaseId;
 
-                console.log(`[DEBUG] Processando: "${cleanTitle}" | now: ${new Date(now).toISOString()} | dueTime: ${new Date(dueTime).toISOString()}`);
+                window.logDebug('Processando: "' + cleanTitle + '" | now: ' + new Date(now).toISOString() + ' | dueTime: ' + new Date(dueTime).toISOString());
 
                 // 1. No dia do evento às 08:00 (Prioridade 3)
                 const morningOfEvent = new Date(
@@ -110,7 +110,7 @@ const NotificationService = {
                     8, 0, 0
                 );
                 const cond1 = morningOfEvent.getTime() > now && (dueTime - morningOfEvent.getTime()) > (60 * 60 * 1000);
-                console.log(`[DEBUG] Notificação manhã (08:00): ${cond1 ? 'AGENDAR' : 'pular'} | morningOfEvent: ${morningOfEvent.toISOString()}`);
+                window.logDebug('Notificação manhã (08:00): ' + (cond1 ? 'AGENDAR' : 'pular') + ' | morningOfEvent: ' + morningOfEvent.toISOString());
                 if (cond1) {
                     const horaFormatada = dueDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
                     notifications.push({
@@ -125,7 +125,7 @@ const NotificationService = {
                 // 2. 1 hora antes (Prioridade 5)
                 const oneHourBefore = dueTime - (60 * 60 * 1000);
                 const cond2 = oneHourBefore > now;
-                console.log(`[DEBUG] Notificação 1h antes: ${cond2 ? 'AGENDAR' : 'pular'} | oneHourBefore: ${new Date(oneHourBefore).toISOString()}`);
+                window.logDebug('Notificação 1h antes: ' + (cond2 ? 'AGENDAR' : 'pular') + ' | oneHourBefore: ' + new Date(oneHourBefore).toISOString());
                 if (cond2) {
                     notifications.push({
                         id: baseId + 2,
@@ -138,7 +138,7 @@ const NotificationService = {
 
                 // 3. Na hora exata (Prioridade 5)
                 const cond3 = dueTime > now;
-                console.log(`[DEBUG] Notificação hora exata: ${cond3 ? 'AGENDAR' : 'pular'} | dueTime: ${new Date(dueTime).toISOString()}`);
+                window.logDebug('Notificação hora exata: ' + (cond3 ? 'AGENDAR' : 'pular') + ' | dueTime: ' + new Date(dueTime).toISOString());
                 if (cond3) {
                     notifications.push({
                         id: baseId + 3,
@@ -150,17 +150,17 @@ const NotificationService = {
                 }
             });
 
-            console.log('[DEBUG] Total de notificações para agendar:', notifications.length);
-            notifications.forEach(n => console.log(`[DEBUG] Agendando id=${n.id} | canal=${n.channelId} | em: ${new Date(n.schedule.at).toISOString()}`));
+            window.logDebug('Total de notificações para agendar: ' + notifications.length);
+            notifications.forEach(n => window.logDebug('Agendando id=' + n.id + ' | canal=' + n.channelId + ' | em: ' + new Date(n.schedule.at).toISOString()));
 
             if (notifications.length > 0) {
                 await LocalNotifications.schedule({ notifications });
-                console.log('[DEBUG] Notificações agendadas com sucesso!');
+                window.logDebug('Notificações agendadas com sucesso!');
             } else {
-                console.log('[DEBUG] Nenhuma notificação para agendar.');
+                window.logDebug('Nenhuma notificação para agendar.');
             }
         } catch (err) {
-            console.warn('[DEBUG] Falha ao agendar alarmes no Android:', err);
+            window.warnDebug('Falha ao agendar alarmes no Android: ' + err);
         }
     }
 };

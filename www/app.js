@@ -4,6 +4,7 @@ const App = {
 
     async init() {
         this.setDefaultDateTime();
+        DebugUI.init();
         await NotificationService.requestPermission();
         this.bindEvents();
         BackupManager.init();
