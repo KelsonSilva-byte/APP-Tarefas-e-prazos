@@ -1,6 +1,6 @@
 # Contexto de Continuidade — Aplicativo "Tarefas e Prazos" (Android APK) — v1.3
 
-Este documento resume o estado técnico, as decisões de arquitetura, as regras de interação e o roadmap do projeto na **versão 1.3** (com a decisão explícita de **não implementar** a v1.4 de busca e filtros).
+Este documento resume o estado técnico, as decisões de arquitetura, as regras de interação e o roadmap do projeto na **versão 1.3**.
 
 ---
 
@@ -14,7 +14,9 @@ Este documento resume o estado técnico, as decisões de arquitetura, as regras 
 ## 2. Stack Tecnológica e Ambiente de Compilação
 * **Tipo de App:** Aplicativo híbrido 100% offline empacotado em APK Android.
 * **Framework:** **Capacitor 6** (`@capacitor/core@6`, `@capacitor/cli@6`, `@capacitor/android@6`).
-* **Plugins Nativos:** `@capacitor/local-notifications@6` e `@capacitor/preferences@6`.
+* **Plugins Nativos:**
+  * `@capacitor/local-notifications@6` — notificações locais em segundo plano.
+  * `@capacitor/preferences@6` — persistência de dados no dispositivo.
 * **Ambiente Android:** Windows 11, projeto nativo em **Java** (sem Kotlin), **Android Gradle Plugin (AGP) 8.2.2**, compilado no Android Studio usando **Gradle JDK `jbr-17`** (JetBrains Runtime 17).
 * **Pacote / Nome:** `"Tarefas e Prazos"` | ID: `"com.tarefas.prazos"`.
 * **Caminho local do projeto:** `C:\Users\kel12\Desktop\Programacao\html-js\prioridade`.
@@ -23,11 +25,11 @@ Este documento resume o estado técnico, as decisões de arquitetura, as regras 
 ---
 
 ## 3. Arquitetura Atual dos Arquivos (`www/`)
-O front-end segue design minimalista escuro inspirado no Notion (`#191919` fundo, `#202020` superfícies, regra 60-30-10) e está dividido em **9 arquivos modulares**:
+O front-end segue design minimalista escuro inspirado no Notion (`#191919` fundo, `#202020` superfícies, regra 60-30-10) e está dividido em **11 arquivos modulares**:
 
-1. **`www/index.html`**: Estrutura da tela principal, formulário de cadastro, container da lista, *Toast* de desfazer (`#undoToast`), modal de backup (`#backupModal`) e modal de edição (`#editModal`). Ordem de carregamento dos scripts: `storage.js` -> `priority.js` -> `notifications.js` -> `ui.js` -> `backup.js` -> `edit.js` -> `app.js`.
+1. **`www/index.html`**: Estrutura da tela principal, formulário de cadastro, container da lista, *Toast* de desfazer (`#undoToast`), modal de backup (`#backupModal`), modal de edição (`#editModal`) e botão flutuante de debug (`#debugFloatBtn`). Ordem de carregamento dos scripts: `storage.js` -> `priority.js` -> `notifications.js` -> `ui.js` -> `backup.js` -> `edit.js` -> `filters.js` -> `debug.js` -> `app.js`.
 2. **`www/style.css`**: Tema escuro, trava contra rolagem horizontal (`overflow-x: hidden`), quebra de palavras gigantes sem espaços (`overflow-wrap: anywhere`), estilos de tags (`tag-baixa`, `tag-media`, `tag-alta`, `tag-critica`), *Toast* inferior e modais.
-3. **`www/storage.js`**: Persistência nativa via `Capacitor.Plugins.Preferences` na chave `'smartTasks_android_v1'`, protegida com `try/catch` contra JSON corrompido.
+3. **`www/storage.js`**: Persistência nativa via `Capacitor.Plugins.Preferences` na chave `'smartTasks_android_v1'`, protegida com `try/catch` contra JSON corrompido, com fallback `localStorage` para teste em navegador.
 4. **`www/priority.js`**:
    * `stripMarkdown(text)`: Remove `**`, `*`, `~~` e `` ` `` para textos limpos em banners e notificações.      
    * `calculate(task)`: Calcula `totalScore = (importanceVal * 10) + urgencyScore`. Relevância possui **3 níveis fixos** (`1` = Baixa, `2` = Média, `3` = Alta). Urgência por horas restantes: `<= 0h` (100), `<= 2h` (80), `<= 12h` (60), `<= 24h` (40), `<= 72h` (20), `> 72h` (5). Cortes das etiquetas: `>= 85` (Crítica), `>= 60` (Alta), `>= 35` (Média), `< 35` (Baixa).
@@ -38,7 +40,9 @@ O front-end segue design minimalista escuro inspirado no Notion (`#191919` fundo
 6. **`www/ui.js`**: Renderiza a lista ordenada, sanitiza HTML contra XSS antes de aplicar Markdown seguro (`**negrito**`, `*itálico*`, `~~riscado~~`, `` `código` ``), controla o *Toast* de desfazer e exibe o banner vermelho de atenção imediata limitado aos **top 3 itens críticos**.
 7. **`www/backup.js`**: Controla o modal de exportação (copiar JSON, baixar `.json`) e restauração/importação validada com regeneração de IDs únicos de notificação.
 8. **`www/edit.js`**: Abre o modal de edição ao tocar sobre o texto de qualquer tarefa, salva alterações no `StorageService`, ressincroniza alarmes e atualiza a tela.
-9. **`www/app.js`**: Controlador principal. Gerencia inicialização, geração de `notifBaseId` aleatório único (sem colisões), submissão com trava anti-duplo clique (`isSubmitting`), conclusão com *Toast* de desfazer por 6 segundos (`completeTask` / `undoCompleteTask`) e economia de bateria (`setInterval` de 30s roda apenas quando `!document.hidden`).
+9. **`www/filters.js`**: Lógica de busca e filtros por título, categoria, urgência e prazo (existente, mas **não ativada na interface** por decisão de produto v1.4).
+10. **`www/app.js`**: Controlador principal. Gerencia inicialização, geração de `notifBaseId` aleatório único (sem colisões), submissão com trava anti-duplo clique (`isSubmitting`), conclusão com *Toast* de desfazer por 6 segundos (`completeTask` / `undoCompleteTask`) e economia de bateria (`setInterval` de 30s roda apenas quando `!document.hidden`). Inicializa o `DebugUI`.
+11. **`www/debug.js`**: Painel de logs visível na tela do app para diagnóstico sem necessidade de depuração USB. Botão flutuante 🐛 Logs no canto inferior direito.
 
 ---
 

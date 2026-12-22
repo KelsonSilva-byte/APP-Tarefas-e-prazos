@@ -6,7 +6,7 @@ Aplicativo híbrido (Web + Android via Capacitor 6) para gerenciamento de tarefa
 
 ## Arquitetura do Projeto
 
-O código-fonte fica isolado na pasta `www/` e dividido por responsabilidade única (9 módulos):
+O código-fonte fica isolado na pasta `www/` e dividido por responsabilidade única (11 módulos):
 
 ```text
 prioridade/
@@ -19,10 +19,24 @@ prioridade/
 │   ├── ui.js               # Renderização da lista, banner de atenção e sanitização XSS
 │   ├── backup.js           # Exportação e restauração de backup JSON
 │   ├── edit.js             # Modal de edição rápida de tarefas
+│   ├── filters.js          # Lógica de busca e filtros (não exposta na UI)
+│   ├── debug.js            # Painel de logs visível na tela para diagnóstico
 │   └── app.js              # Controlador principal, economia de bateria e sanitização XSS
 ├── android/                # Projeto nativo compilado pelo Android Studio (Java 17 / AGP 8.2.2)
 └── capacitor.config.json   # Configurações do pacote (ID: com.tarefas.prazos)
 ```
+
+---
+
+## Dependências
+
+| Pacote | Versão | Função |
+|--------|--------|--------|
+| `@capacitor/core` | ^6.0.0 | Core do Capacitor |
+| `@capacitor/cli` | ^6.0.0 | CLI do Capacitor |
+| `@capacitor/android` | ^6.0.0 | Plataforma Android |
+| `@capacitor/local-notifications` | ^6.1.3 | Notificações locais nativas |
+| `@capacitor/preferences` | ^6.0.4 | Armazenamento chave-valor nativo |
 
 ---
 
@@ -34,6 +48,7 @@ prioridade/
 * **Prevenção de Colisão de IDs (`app.js`):** Cada tarefa recebe um `notifBaseId` verificado contra duplicatas, evitando que tarefas criadas no mesmo segundo sobrescrevam os alarmes umas das outras.
 * **Controle de Escala na Interface (`app.js` e `style.css`):** O banner superior exibe no máximo **3 itens críticos** em lista vertical (com contador para os demais), e palavras contínuas sem espaços sofrem quebra forçada (`overflow-wrap: anywhere`) sem gerar rolagem horizontal.
 * **Economia de Bateria (`app.js`):** O ciclo de atualização de 30 segundos pausa automaticamente (`!document.hidden`) enquanto o aplicativo está minimizado.
+* **Diagnóstico sem USB (`debug.js`):** Painel de logs visível na tela do app para identificar falhas de plugin, permissão e agendamento sem necessidade de depuração USB.
 
 ---
 
@@ -83,3 +98,4 @@ prioridade/
    ```
 3. No **Android Studio** (configurado com **Gradle JDK `jbr-17`**), clique em **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 4. O instalador será gerado em `android\app\build\outputs\apk\debug\app-debug.apk`.
+5. Instale **por cima** no celular (*Atualizar*) para preservar os dados.

@@ -1,4 +1,4 @@
-# Manual de Uso — Tarefas e Prazos (v1.3)
+﻿# Manual de Uso — Tarefas e Prazos (v1.3)
 
 Aplicativo minimalista para organização de compromissos, atividades e entregas com reordenação automática por urgência, formatação de texto e alertas em segundo plano.
 
@@ -27,13 +27,13 @@ Você pode destacar trechos do título na lista principal usando marcações sim
 
 **Exemplo:** `Enviar **relatório mensal** do setor `TI` antes da reunião`
 
-*(Nota: Nos banners de alerta e nas notificações do celular, as marcações são removidas automaticamente para garantir leitura limpa e rápida).*
+*(Nota: Nos banners de alerta e nas notificações do celular, as marcações são removidas automaticamente para garantir leitura limpa e rápida.)*
 
 ---
 
 ## Como Funciona a Prioridade Dinâmica
 
-A lista se reorganiza sozinha combinando a **relevância** escolhida com o **tempo restante** até o vencimento:  
+A lista se reorganiza sozinha combinando a **relevância** escolhida com o **tempo restante** até o vencimento:
 
 * **Baixa / Média (Cinza):** Prazos distantes que não exigem ação imediata.
 * **Alta (Laranja):** Tarefas importantes ou com vencimento próximo (menos de 24 horas).
@@ -45,9 +45,11 @@ A lista se reorganiza sozinha combinando a **relevância** escolhida com o **tem
 
 Cada tarefa cadastrada agenda até **3 avisos automáticos** no celular, que funcionam mesmo com o aplicativo fechado e a tela bloqueada:
 
-1. **No dia do evento (às 08:00):** Notificação discreta na aba superior lembrando os compromissos daquele dia. 
+1. **No dia do evento (às 08:00):** Notificação discreta na aba superior lembrando os compromissos daquele dia.
 2. **1 hora antes do prazo:** Alerta flutuante no topo da tela com vibração.
 3. **No horário exato do vencimento:** Alerta flutuante no topo da tela avisando que o prazo encerrou.
+
+> **Importante:** Na primeira vez que abrir o app, toque no botão **Notificações** (canto superior direito) e conceda a permissão ao sistema. Caso contrário, os alertas não serão enviados.
 
 ---
 
@@ -69,7 +71,7 @@ O aplicativo funciona **100% offline** e salva suas tarefas diretamente na memó
 ### 2. Como fazer backup manual via Computador (ADB)
 Caso precise formatar o celular ou transferir suas tarefas para outro aparelho:
 
-1. Ative a **Depuração USB** nas *Opções do Desenvolvedor* do celular e conecte-o ao computador via cabo USB.   
+1. Ative a **Depuração USB** nas *Opções do Desenvolvedor* do celular e conecte-o ao computador via cabo USB.
 2. No terminal do computador (com o Android SDK instalado), execute:
    ```powershell
    adb backup -noapk com.tarefas.prazos -f backup_tarefas.ab
@@ -86,6 +88,18 @@ Caso precise formatar o celular ou transferir suas tarefas para outro aparelho:
 
 Para garantir que o sistema de economia de energia do celular não atrase nenhum alerta:
 
-1. Ao abrir o app pela primeira vez, toque em **Notificações** no topo direito e permita o envio de alertas.    
+1. Ao abrir o app pela primeira vez, toque em **Notificações** no topo direito e permita o envio de alertas.
 2. Acesse **Configurações do Celular > Aplicativos > Tarefas e Prazos > Bateria** e selecione **Sem restrições**.
 3. No Android 12 ou superior, verifique em **Configurações do Celular > Aplicativos > Tarefas e Prazos > Alarmes e lembretes** se a permissão está ativada.
+
+---
+
+## Diagnóstico de Problemas (Sem USB)
+
+O app inclui um painel de logs visível na tela:
+
+* Toque no botão 🐛 **Logs** (canto inferior direito) para abrir o painel.
+* Se as notificações não aparecerem, verifique se o painel mostra:
+  * `LocalNotifications plugin: disponível` — se mostrar **Não Disponível**, reinstale o APK após o `npx cap sync android`.
+  * `Permissão CONCEDIDA pelo usuário` — se mostrar **Não concedida**, toque no botão Notificações e aceite.
+  * `Notificações agendadas com sucesso!` — se aparecer isso mas não chegar no celular, verifique as configurações de bateria e alarmes do Android.
