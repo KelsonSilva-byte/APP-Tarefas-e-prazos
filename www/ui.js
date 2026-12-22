@@ -142,8 +142,35 @@ const UI = {
             metaDiv.appendChild(tagSpan);
             metaDiv.appendChild(timeInfo);
 
+            // Indicador visual de nota existente
+            const notesIndicator = document.createElement('span');
+            notesIndicator.className = 'notes-indicator';
+            notesIndicator.textContent = task.notes ? '📎' : '';
+            notesIndicator.title = task.notes ? 'Tem notas' : '';
+            notesIndicator.style.cssText = 'font-size: 0.8rem; margin-left: 6px; cursor: default;';
+            metaDiv.appendChild(notesIndicator);
+
+            // Área de notas expansível
+            const notesWrapper = document.createElement('div');
+            notesWrapper.className = 'task-notes-wrapper';
+            notesWrapper.style.cssText = 'display: none; margin-top: 8px; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 4px; border: 1px dashed var(--border-medium); font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere;';
+            notesWrapper.textContent = task.notes || '';
+
+            const notesToggle = document.createElement('div');
+            notesToggle.className = 'task-notes-toggle';
+            notesToggle.style.cssText = 'margin-top: 6px; font-size: 0.78rem; color: var(--accent-high); cursor: pointer;';
+            notesToggle.textContent = task.notes ? '▲ Ocultar notas' : '▶ Ver notas';
+            notesToggle.onclick = (e) => {
+                e.stopPropagation();
+                const isHidden = notesWrapper.style.display === 'none';
+                notesWrapper.style.display = isHidden ? 'block' : 'none';
+                notesToggle.textContent = isHidden ? '▲ Ocultar notas' : '▶ Ver notas';
+            };
+
             row.appendChild(mainDiv);
             row.appendChild(metaDiv);
+            row.appendChild(notesToggle);
+            row.appendChild(notesWrapper);
             listEl.appendChild(row);
         });
     },

@@ -24,6 +24,7 @@ const EditManager = {
         document.getElementById('editCategory').value = task.category;
         document.getElementById('editImportance').value = String(task.importance);
         document.getElementById('editDeadline').value = task.deadline;
+        document.getElementById('editNotes').value = task.notes || '';
 
         document.getElementById('editModal').classList.add('open');
         document.getElementById('editTitle').focus();
@@ -52,6 +53,7 @@ const EditManager = {
             tasks[index].category = document.getElementById('editCategory').value;
             tasks[index].importance = document.getElementById('editImportance').value;
             tasks[index].deadline = newDeadline;
+            tasks[index].notes = document.getElementById('editNotes').value.trim() || '';
 
             await StorageService.saveTasks(tasks);
 

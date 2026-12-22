@@ -193,6 +193,28 @@ select:focus, input[type="datetime-local"]:focus {
     border-color: var(--text-secondary);
 }
 
+textarea {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-medium);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 0.8125rem;
+    color: var(--text-primary);
+    font-family: inherit;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--text-secondary);
+}
+
+.notes-group {
+    flex: 1;
+    min-width: 130px;
+}
+
 /* Lista Estilo Database */
 .list-header {
     display: flex;

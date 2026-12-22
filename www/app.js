@@ -82,7 +82,8 @@ const App = {
                     title: cleanTitle,
                     category: document.getElementById('category').value,
                     importance: document.getElementById('importance').value,
-                    deadline: deadlineInput.value
+                    deadline: deadlineInput.value,
+                    notes: document.getElementById('notes').value.trim() || ''
                 };
 
                 currentTasks.push(newTask);
@@ -95,6 +96,7 @@ const App = {
                 }
 
                 titleInput.value = '';
+                document.getElementById('notes').value = '';
                 await this.render(currentTasks);
             } finally {
                 this.isSubmitting = false;
